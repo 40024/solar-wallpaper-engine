@@ -8,6 +8,7 @@ I couldn't find anything that did this elegantly already on my linux environment
 Create service files like example files in this repo (suggested path ~/.config/systemd/user), and start with something like:
     `systemctl --user daemon-reload`
     `systemctl --user enable dynamic-wallpaper.service`
+
 WALLPAPERS mapping depending on what wallpapers you want
 
 Latitude longitude in requests.get
