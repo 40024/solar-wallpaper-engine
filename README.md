@@ -13,7 +13,5 @@ WALLPAPERS mapping depending on what wallpapers you want
 
 Latitude longitude in requests.get
 
-swww calls if you're using a different wallpaper manager
-
 # Collab
 Feel free to submit a pr, I check my email so I will certainly see it
