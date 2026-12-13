@@ -1,10 +1,12 @@
 #include <array>
 #include <cctype>
+#include <curl/curl.h>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <regex>
 #include <sstream>
 #include <stdexcept>
@@ -57,6 +59,45 @@ std::string readCommand(const std::string& command) {
     return output;
 }
 
+size_t appendResponse(char* data, size_t size, size_t count, void* context) {
+    const size_t bytes = size * count;
+    static_cast<std::string*>(context)->append(data, bytes);
+    return bytes;
+}
+
+std::string fetchURL(const char* url) {
+    static const CURLcode initStatus = curl_global_init(CURL_GLOBAL_DEFAULT);
+    if (initStatus != CURLE_OK) {
+        throw std::runtime_error("could not initialize libcurl");
+    }
+
+    std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(
+        curl_easy_init(), curl_easy_cleanup);
+    if (!curl) {
+        throw std::runtime_error("could not create HTTP request");
+    }
+
+    std::string response;
+    curl_easy_setopt(curl.get(), CURLOPT_URL, url);
+    curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 10L);
+    curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, appendResponse);
+    curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &response);
+
+    const CURLcode result = curl_easy_perform(curl.get());
+    if (result != CURLE_OK) {
+        throw std::runtime_error(std::string("fetch solar times: ") +
+                                 curl_easy_strerror(result));
+    }
+
+    long status = 0;
+    curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &status);
+    if (status < 200 || status >= 300) {
+        throw std::runtime_error("solar API returned HTTP " +
+                                 std::to_string(status));
+    }
+    return response;
+}
+
 std::string jsonString(const std::string& json, const std::string& key) {
     const std::regex pattern("\"" + key + "\"\\s*:\\s*\"([^\"]+)\"");
     std::smatch match;
@@ -85,8 +126,7 @@ int parseSolarTime(const std::string& value) {
 }
 
 std::map<std::string, int> fetchSolarTimes() {
-    const std::string response =
-        readCommand(std::string("curl -fsS --max-time 10 '") + kApiUrl + "'");
+    const std::string response = fetchURL(kApiUrl);
 
     const std::regex statusPattern(
         R"json("status"\s*:\s*"([^"]+)")json");
