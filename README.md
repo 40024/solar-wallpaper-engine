@@ -1,6 +1,8 @@
 # What
 Python script that dynamically changes wallpaper depending on dawn, day, dusk, night
 
+Additionally for educational purposes, I made an LLM rewrite this script in go-lang and c++, and benchmarked these apps
+
 # Why
 I couldn't find anything that did this elegantly already on my linux environment
 

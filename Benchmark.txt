@@ -1,0 +1,20 @@
+
+Benchmark py: python dynamic_wallpaper.py (20 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    413.8 ms  ±    21.9 ms     370.8 ms  …   455.8 ms
+  Memory        47.2 MiB ±     0.1 MiB     46.9 MiB …    47.4 MiB
+
+Benchmark go: ./dynamic_wallpaper_go (20 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    161.2 ms  ±    26.1 ms     130.9 ms  …   247.8 ms
+  Memory        18.3 MiB ±     1.0 MiB     16.5 MiB …    20.7 MiB
+
+Benchmark o3: ./dynamic-wallpaper-cpp-o3 (16 runs)
+               mean ±         σ         min …   max
+Wall Time [ms]  147.7 ±      14.2       125.1 … 181.2
+Memory [MiB]     15.4 ±       0.2        15.1 …  15.8
+
+Benchmark o2: ./dynamic-wallpaper-cpp-o2 (19 runs)
+                   mean ±         σ         min …   max
+  Wall Time [ms]  150.4 ±      38.0       111.1 … 266.6    +1.8%
+  Memory [MiB]     15.5 ±       0.1        15.3 …  15.8    +1.0%
